@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星空间 AURORA · 把游戏收进一个空间</title>
+<meta name="description" content="星空间是一款为手游玩家打造的 Android 游戏空间：游戏库、游戏内面板、AI 陪玩、音乐中心、壁纸与系统桌面卡片，一个 App 全部收好。">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ===== 基础 ===== */
+:root{
+  --bg:#05070c;
+  --bg-2:#080d15;
+  --panel:rgba(13,22,36,.66);
+  --panel-solid:#0c1421;
+  --line:rgba(164,196,224,.14);
+  --line-strong:rgba(164,196,224,.26);
+  --ink:#edf5ff;
+  --muted:#8ea1b7;
+  --dim:#5f7188;
+  --cyan:#63e6e6;
+  --cyan-deep:#25b9c9;
+  --violet:#8d83ff;
+  --violet-deep:#6357e8;
+  --radius:22px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px;overflow-x:hidden}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100%;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 78% -8%,rgba(99,230,230,.11),transparent 62%),
+    radial-gradient(760px 520px at 12% 10%,rgba(141,131,255,.12),transparent 64%),
+    radial-gradient(900px 700px at 50% 105%,rgba(37,185,201,.07),transparent 68%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:
+    linear-gradient(rgba(120,180,210,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,180,210,.05) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 20%,transparent 78%);
+}
+::selection{background:rgba(99,230,230,.28);color:#fff}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:inherit}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto;position:relative;z-index:1}
+.mono{font-family:var(--mono)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.16em;color:#a9c5d8;text-transform:uppercase;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.grad{background:linear-gradient(112deg,#bffbfb 0%,var(--cyan) 26%,#9ba2ff 64%,#c8b6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ===== 导航 ===== */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(5,8,14,.72);
+  border-bottom:1px solid rgba(164,196,224,.12);
+  backdrop-filter:blur(20px) saturate(150%);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+}
+.nav-inner{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto}
+.mark{
+  width:34px;height:34px;border-radius:10px;position:relative;flex:0 0 auto;
+  border:1px solid rgba(99,230,230,.34);
+  background:
+    linear-gradient(135deg,rgba(99,230,230,.24),rgba(141,131,255,.16)),
+    #0b1522;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 24px rgba(99,230,230,.10);
+}
+.mark{display:flex;align-items:center;justify-content:center}
+.mark svg{width:19px;height:19px;display:block}
+.brand-name{display:flex;flex-direction:column;gap:2px;line-height:1;min-width:0}
+.brand-name b,.brand-name small{white-space:nowrap}
+.brand-name b{font-size:16px;letter-spacing:.16em;font-weight:700}
+.brand-name small{font-family:var(--mono);font-size:8px;letter-spacing:.3em;color:#7e9cb3}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{
+  padding:8px 12px;border-radius:9px;font-size:12px;color:#a5bacd;
+  transition:color .2s ease,background .2s ease;
+}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.ver-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(99,230,230,.22);background:rgba(99,230,230,.06);
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#a9e9ea;
+}
+.ver-pill i{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:44px;padding:0 18px;border-radius:11px;border:1px solid transparent;
+  font-size:13px;font-weight:600;letter-spacing:.02em;cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;
+}
+.btn-primary{
+  color:#031416;background:linear-gradient(110deg,#8ff3f1 0%,#63e6e6 44%,#9f96ff 100%);
+  box-shadow:0 10px 34px rgba(69,207,213,.24),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 42px rgba(69,207,213,.34)}
+.btn-ghost{color:#dbe9f5;border-color:rgba(164,196,224,.24);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{background:rgba(255,255,255,.07);border-color:rgba(164,196,224,.4)}
+.menu-btn{
+  display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;
+  align-items:center;justify-content:center;flex-direction:column;gap:4px;
+}
+.menu-btn span{display:block;width:16px;height:1px;background:#dceaf4;margin:0;border-radius:1px}
+
+/* ===== Hero ===== */
+.hero{padding:74px 0 58px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:44px;align-items:center}
+.hero-copy{max-width:560px}
+.hero h1{
+  margin:22px 0 20px;font-size:clamp(42px,5.4vw,72px);line-height:1.08;letter-spacing:-.045em;font-weight:800;
+}
+.hero h1 em{font-style:normal;display:block}
+.hero-sub{color:#98adc1;font-size:15px;line-height:1.9;max-width:500px;margin:0 0 28px}
+.hero-sub b{color:#dcebf7;font-weight:500}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-actions .btn{height:48px;padding:0 22px;font-size:13.5px}
+.hero-note{display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center;margin-top:16px;color:#6f849a;font-size:10px;font-family:var(--mono);letter-spacing:.06em}
+.hero-note span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hero-note i{width:3px;height:3px;background:#58728a;border-radius:50%}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:38px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);max-width:500px}
+.stat{background:rgba(8,14,24,.8);padding:16px 16px 14px}
+.stat b{display:block;font-family:var(--mono);font-size:22px;font-weight:500;color:#e9f7ff;letter-spacing:-.02em}
+.stat small{display:block;margin-top:5px;font-size:10px;color:#70879e;letter-spacing:.08em}
+.stat b em{font-style:normal;font-size:11px;color:var(--cyan);margin-left:2px}
+
+/* 主视觉 */
+.stage{position:relative;min-height:500px;display:flex;align-items:center;justify-content:center;perspective:1400px}
+.stage-glow{position:absolute;width:min(470px,80vw);aspect-ratio:1;height:auto;border-radius:50%;background:radial-gradient(circle,rgba(62,214,220,.16),transparent 66%);filter:blur(18px);z-index:0}
+.ring{position:absolute;border:1px solid rgba(99,230,230,.12);border-radius:50%;z-index:0;aspect-ratio:1}
+.ring.r1{width:min(520px,86vw);height:auto}
+.ring.r2{width:min(380px,68vw);height:auto;border-color:rgba(141,131,255,.13)}
+.ring::before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cyan);left:50%;top:-2px;box-shadow:0 0 12px var(--cyan)}
+.shot-wide{
+  position:relative;z-index:2;width:min(100%,520px);border-radius:16px;overflow:hidden;
+  border:1px solid rgba(164,214,240,.26);background:#0a111b;
+  box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(99,230,230,.06),inset 0 1px 0 rgba(255,255,255,.14);
+  transform:rotateY(-7deg) rotateX(2deg);
+}
+.shot-bar{height:28px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid rgba(164,196,224,.12);background:rgba(7,12,20,.9)}
+.shot-bar i{width:5px;height:5px;border-radius:50%;background:#3c5166}
+.shot-bar i:first-child{background:#63e6e6}
+.shot-bar span{margin-left:auto;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:#5d7d93}
+.shot-wide img{width:100%;aspect-ratio:2.15/1;object-fit:cover;object-position:center}
+.app-orb{
+  position:absolute;z-index:4;right:14px;bottom:38px;width:158px;aspect-ratio:1;padding:7px;
+  border-radius:30px;border:1px solid rgba(190,220,240,.32);
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03));
+  box-shadow:0 30px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.3),0 0 36px rgba(99,230,230,.16);
+  transform:rotate(4deg);
+}
+.app-orb img{width:100%;height:100%;object-fit:cover;border-radius:23px}
+.orb-tag{
+  position:absolute;right:6px;bottom:-14px;display:flex;align-items:center;gap:7px;
+  padding:7px 10px;border-radius:7px;border:1px solid rgba(99,230,230,.24);
+  background:rgba(7,14,24,.88);backdrop-filter:blur(12px);
+  font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:#b9f5f4;white-space:nowrap;
+}
+.orb-tag i{width:4px;height:4px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.float-card{
+  position:absolute;z-index:5;left:-6px;bottom:44px;min-width:152px;padding:13px 14px;
+  border-radius:13px;border:1px solid rgba(99,230,230,.24);
+  background:rgba(9,18,30,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.float-card small{display:block;font-family:var(--mono);font-size:8px;color:#6f8ba1;letter-spacing:.14em}
+.float-card b{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-family:var(--mono);font-size:24px;font-weight:500;color:#9ffafa;line-height:1}
+.float-card b span{font-size:9px;color:#7d99af;letter-spacing:.08em}
+.float-card .bars{display:flex;gap:3px;margin-top:10px}
+.float-card .bars i{display:block;width:14px;height:16px;border-radius:3px;background:rgba(99,230,230,.16);border:1px solid rgba(99,230,230,.18)}
+.float-card .bars i:nth-child(2){height:11px;margin-top:5px;background:rgba(99,230,230,.4)}
+.float-card .bars i:nth-child(3){height:6px;margin-top:10px;background:rgba(141,131,255,.42)}
+.tag-top{
+  position:absolute;z-index:5;right:18px;top:20px;padding:7px 10px;border-radius:999px;
+  border:1px solid rgba(141,131,255,.3);background:rgba(20,18,46,.76);
+  font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:#c6bbff;
+}
+
+/* ===== 通用区块 ===== */
+.section{padding:88px 0;position:relative;border-top:1px solid rgba(164,196,224,.09)}
+.sec-head{display:grid;grid-template-columns:190px 1fr;gap:26px;align-items:start;margin-bottom:40px}
+.sec-index{display:flex;flex-direction:column;gap:8px}
+.sec-index b{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#7d94a9;font-weight:400}
+.sec-index .line{width:46px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.sec-title h2{margin:0;font-size:clamp(28px,3.6vw,42px);letter-spacing:-.035em;line-height:1.2;font-weight:700}
+.sec-title p{margin:12px 0 0;color:#8298ae;font-size:13.5px;line-height:1.9;max-width:620px}
+
+/* 功能 */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{
+  position:relative;overflow:hidden;padding:24px 22px 22px;border-radius:16px;
+  border:1px solid var(--line);background:linear-gradient(160deg,rgba(17,28,44,.7),rgba(7,13,22,.64));
+  transition:transform .28s ease,border-color .28s ease,background .28s ease;
+}
+.feature::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 180px at 100% 0,rgba(99,230,230,.09),transparent 70%);opacity:0;transition:opacity .28s ease;pointer-events:none}
+.feature:hover{transform:translateY(-4px);border-color:rgba(99,230,230,.28);background:linear-gradient(160deg,rgba(20,34,52,.82),rgba(8,15,25,.72))}
+.feature:hover::after{opacity:1}
+.f-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.f-icon{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(99,230,230,.22);background:rgba(99,230,230,.06);
+}
+.f-icon svg{width:18px;height:18px;stroke:#9ceff0;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.f-num{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#587188}
+.feature h3{margin:0 0 8px;font-size:16px;font-weight:600;letter-spacing:.01em}
+.feature p{margin:0;color:#8197ac;font-size:12px;line-height:1.8;min-height:44px}
+.f-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.f-tags span{display:inline-flex;padding:4px 7px;border-radius:5px;border:1px solid rgba(164,196,224,.14);font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:#7690a6;background:rgba(255,255,255,.02)}
+
+/* 界面巡览 */
+.showcase{background:linear-gradient(180deg,rgba(10,18,30,.3),transparent 30%)}
+.wide-frame{
+  display:grid;grid-template-columns:.68fr 1.32fr;gap:0;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line-strong);background:rgba(8,14,23,.7);
+  box-shadow:0 30px 70px rgba(0,0,0,.4);
+}
+.wide-copy{padding:32px 30px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+.wide-copy .eyebrow{margin-bottom:16px}
+.wide-copy h3{margin:0 0 12px;font-size:25px;letter-spacing:-.03em;line-height:1.35}
+.wide-copy p{margin:0 0 24px;color:#8399ad;font-size:12px;line-height:1.85}
+.wide-copy .micro-list{display:flex;flex-direction:column;gap:10px;margin-bottom:26px}
+.wide-copy .micro-row{display:flex;align-items:center;gap:9px;font-size:11px;color:#a0b5c8;min-width:0}
+.wide-copy .micro-row i{width:14px;height:1px;background:var(--cyan);flex:0 0 auto}
+.wide-copy .micro-row span{min-width:0}
+.wide-media{position:relative;min-height:420px;overflow:hidden;background:#04070c}
+.music-ui{
+  position:absolute;inset:0;padding:26px 30px 22px;display:flex;flex-direction:column;gap:14px;
+  background:
+    radial-gradient(480px 260px at 88% 2%,rgba(141,131,255,.22),transparent 66%),
+    radial-gradient(460px 280px at 4% 100%,rgba(99,230,230,.16),transparent 70%),
+    linear-gradient(150deg,#0a1522,#060a12 72%);
+}
+.music-ui::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background-image:linear-gradient(rgba(120,180,210,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,210,.08) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:radial-gradient(ellipse at 60% 30%,#000,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse at 60% 30%,#000,transparent 78%);
+}
+.music-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.music-title{display:flex;flex-direction:column;gap:3px}
+.music-title small{font-family:var(--mono);font-size:7px;letter-spacing:.2em;color:#6f8fa6}
+.music-title b{font-size:21px;letter-spacing:.04em;font-weight:600}
+.music-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;
+  border:1px solid rgba(99,230,230,.26);background:rgba(99,230,230,.07);
+  font-family:var(--mono);font-size:7px;letter-spacing:.1em;color:#9ceff0;white-space:nowrap;
+}
+.music-badge i{width:4px;height:4px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.platforms{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:5px}
+.platforms span{
+  display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;
+  border:1px solid rgba(164,196,224,.16);background:rgba(255,255,255,.025);
+  font-size:9px;color:#7e98ad;white-space:nowrap;
+}
+.platforms span.active{border-color:rgba(99,230,230,.45);color:#bff7f6;background:rgba(99,230,230,.09);box-shadow:0 0 20px rgba(99,230,230,.08)}
+.now-playing{position:relative;z-index:1;display:flex;align-items:center;gap:20px;margin-top:4px}
+.album{
+  position:relative;width:142px;height:142px;flex:0 0 auto;border-radius:14px;overflow:hidden;
+  background:
+    radial-gradient(circle at 72% 22%,rgba(255,239,205,.9),transparent 20%),
+    conic-gradient(from 220deg at 55% 52%,#253b63,#6f4a86,#b76b69,#e3a45d,#253b63);
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.album::before{
+  content:"";position:absolute;left:20px;top:32px;width:78px;height:78px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.3);
+  background:radial-gradient(circle at 50% 50%,#101624 0 5%,rgba(10,14,24,.7) 6% 12%,transparent 13%);
+  box-shadow:0 0 0 10px rgba(10,16,28,.16),0 0 0 22px rgba(10,16,28,.12);
+}
+.album::after{
+  content:"夜航星";position:absolute;left:0;right:0;bottom:12px;text-align:center;
+  font-size:12px;letter-spacing:.28em;color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(0,0,0,.4);
+}
+.track{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.track small{font-family:var(--mono);font-size:7px;letter-spacing:.2em;color:#668299}
+.track b{font-size:23px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track span{font-size:10px;color:#849caf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:8px}
+.eq i{display:block;width:3px;border-radius:2px;background:linear-gradient(180deg,#9ffafa,rgba(99,230,230,.25));animation:eq 1.15s ease-in-out infinite alternate}
+.eq i:nth-child(1){height:9px;animation-delay:-.2s}.eq i:nth-child(2){height:20px;animation-delay:-.5s}.eq i:nth-child(3){height:13px;animation-delay:-.7s}.eq i:nth-child(4){height:24px;animation-delay:-.3s}.eq i:nth-child(5){height:16px;animation-delay:-.9s}.eq i:nth-child(6){height:8px;animation-delay:-.4s}.eq i:nth-child(7){height:18px;animation-delay:-.6s}.eq i:nth-child(8){height:11px;animation-delay:-.8s}
+@keyframes eq{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+.player{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(164,196,224,.1)}
+.player .time{font-family:var(--mono);font-size:7px;color:#67839a;flex:0 0 auto}
+.bar{flex:1;height:3px;border-radius:4px;background:rgba(164,196,224,.16);overflow:hidden}
+.bar i{display:block;width:46%;height:100%;background:linear-gradient(90deg,var(--cyan),#9f9bff)}
+.ctrl{display:flex;align-items:center;gap:9px}
+.ctrl span{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;border:1px solid rgba(164,196,224,.2);color:#9fb6c9;font-size:8px}
+.ctrl span.play{width:31px;height:31px;border-color:rgba(99,230,230,.4);background:rgba(99,230,230,.12);color:#bffbfb}
+.mock-note{position:relative;z-index:1;margin:0;font-family:var(--mono);font-size:6.5px;letter-spacing:.14em;color:#5d778d;text-align:right}
+.media-label{
+  position:absolute;left:16px;bottom:16px;z-index:2;padding:7px 10px;border-radius:7px;
+  border:1px solid rgba(164,196,224,.2);background:rgba(5,10,17,.72);
+  font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:#9bb4c8;backdrop-filter:blur(10px);
+}
+.phone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.device-card{padding:18px 18px 0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(170deg,rgba(15,25,40,.7),rgba(6,11,19,.7));overflow:hidden}
+.device-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.device-head span{font-size:12px;color:#c7d8e7;font-weight:500}
+.device-head small{font-family:var(--mono);font-size:7px;color:#5d778e;letter-spacing:.14em}
+.phone-shell{
+  margin:0 auto;width:min(100%,210px);padding:5px;border-radius:18px;
+  border:1px solid rgba(180,215,238,.26);background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.02));
+  box-shadow:0 20px 40px rgba(0,0,0,.38);
+}
+.phone-shell img{width:100%;aspect-ratio:9/19.5;object-fit:cover;border-radius:14px}
+.device-foot{padding:15px 0 17px;min-height:42px}
+.device-foot p{margin:0;font-size:10.5px;line-height:1.65;color:#70889e}
+.panel-frame{margin-top:16px;display:grid;grid-template-columns:1.15fr .85fr;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,rgba(14,24,38,.7),rgba(6,11,19,.7))}
+.panel-frame img{width:100%;height:100%;object-fit:cover;min-height:340px}
+.panel-copy{padding:30px 28px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line)}
+.panel-copy h3{margin:12px 0 10px;font-size:22px;letter-spacing:-.03em}
+.panel-copy p{margin:0;color:#8198ac;font-size:12px;line-height:1.85}
+.tab-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tab-row span{padding:5px 8px;border-radius:6px;border:1px solid rgba(99,230,230,.2);font-family:var(--mono);font-size:8px;color:#9cdde0;background:rgba(99,230,230,.05)}
+
+/* 卡片区块 */
+.widget-sec{padding-top:96px}
+.widget-box{
+  display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center;
+  padding:44px;border-radius:24px;border:1px solid rgba(141,131,255,.2);
+  background:
+    radial-gradient(600px 300px at 0 0,rgba(141,131,255,.12),transparent 70%),
+    linear-gradient(155deg,rgba(16,24,42,.82),rgba(6,11,19,.74));
+  position:relative;overflow:hidden;
+}
+.widget-box::before{
+  content:"WIDGET / 4 × 2";position:absolute;right:22px;top:18px;
+  font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:#6d618f;
+}
+.widget-visual{position:relative}
+.widget-img{border-radius:14px;border:1px solid rgba(180,210,235,.2);box-shadow:0 24px 60px rgba(0,0,0,.42);overflow:hidden}
+.widget-img img{width:100%;aspect-ratio:2/1;object-fit:cover}
+.widget-mock{
+  position:relative;aspect-ratio:2/1;padding:5%;container-type:inline-size;
+  background:
+    radial-gradient(80% 100% at 100% 0,rgba(99,230,230,.09),transparent 58%),
+    linear-gradient(150deg,#111824,#0a0f17 70%);
+}
+.wm-head{display:flex;align-items:center;justify-content:space-between;gap:3%}
+.wm-head b{font-size:7.2cqw;font-weight:700;letter-spacing:.08em;line-height:1.1}
+.wm-head span{font-family:var(--mono);font-size:2.8cqw;letter-spacing:.2em;color:#8ce3e4}
+.wm-cells{display:grid;grid-template-columns:repeat(3,1fr);gap:3.4%;margin-top:4.2%}
+.wm-cell{
+  display:flex;flex-direction:column;justify-content:center;gap:2cqw;padding:5.4% 6%;
+  aspect-ratio:1.32/1;border-radius:2.8cqw;border:1px solid rgba(164,196,224,.13);
+  background:rgba(255,255,255,.04);
+}
+.wm-cell b{font-family:var(--mono);font-size:6.4cqw;font-weight:500;line-height:1;color:#f0f7ff}
+.wm-cell b em{font-style:normal;font-size:3cqw;color:#8fa6ba;margin-left:.4cqw}
+.wm-cell:nth-child(3) b{color:#8ff0ef}
+.wm-cell small{font-size:2.7cqw;color:#8fa3b8;letter-spacing:.05em}
+.wm-foot{display:flex;align-items:center;justify-content:space-between;margin-top:3%;padding:0 1%}
+.wm-foot span{font-size:2.6cqw;color:#748ba0}
+.wm-foot .wm-demo{font-family:var(--mono);font-size:2.1cqw;letter-spacing:.14em;color:#516a80}
+.widget-badge{
+  position:absolute;left:-14px;bottom:-18px;display:flex;align-items:center;gap:10px;
+  padding:11px 14px;border-radius:10px;border:1px solid rgba(141,131,255,.28);
+  background:rgba(11,16,30,.85);backdrop-filter:blur(14px);box-shadow:0 16px 36px rgba(0,0,0,.4);
+}
+.widget-badge b{font-family:var(--mono);font-size:10px;color:#c9bdff;font-weight:500}
+.widget-badge small{font-size:9px;color:#7d7198}
+.widget-copy h2{margin:10px 0 14px;font-size:clamp(26px,3vw,36px);letter-spacing:-.035em;line-height:1.3}
+.widget-copy p{margin:0 0 22px;color:#859bb0;font-size:12.5px;line-height:1.85}
+.widget-steps{display:flex;flex-direction:column;gap:11px}
+.w-step{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.w-step b{font-family:var(--mono);font-size:9px;color:var(--cyan);padding-top:2px}
+.w-step span{font-size:11.5px;color:#a9bccd;line-height:1.65}
+
+/* 下载 */
+.download{padding:96px 0 88px}
+.download-box{
+  position:relative;overflow:hidden;border-radius:26px;border:1px solid rgba(99,230,230,.24);
+  background:
+    radial-gradient(700px 320px at 8% 0,rgba(99,230,230,.14),transparent 64%),
+    radial-gradient(600px 300px at 100% 100%,rgba(141,131,255,.15),transparent 64%),
+    linear-gradient(150deg,#0b1522,#060b12 62%);
+  box-shadow:0 40px 100px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);
+  padding:46px 48px;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;
+}
+.download-box::before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(120,200,220,.04) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.dl-copy{position:relative;z-index:2}
+.dl-copy h2{margin:14px 0 12px;font-size:clamp(30px,4vw,48px);line-height:1.18;letter-spacing:-.04em}
+.dl-copy p{margin:0 0 26px;color:#8da3b7;font-size:13px;line-height:1.85;max-width:480px}
+.dl-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dl-actions .btn{height:50px;padding:0 24px}
+.perm-link{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:18px;padding:12px 14px;border-radius:10px;
+  border:1px solid rgba(99,230,230,.21);background:rgba(3,10,18,.38);
+}
+.perm-info{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 230px}
+.perm-label{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:#7191a8}
+.perm-info a{font-family:var(--mono);font-size:9.5px;line-height:1.65;color:#a8edee;word-break:break-all}
+.perm-info a:hover{color:#fff}
+.copy-btn{
+  flex:0 0 auto;height:30px;padding:0 11px;border-radius:7px;cursor:pointer;
+  border:1px solid rgba(99,230,230,.28);background:rgba(99,230,230,.07);
+  font-family:var(--sans);font-size:9px;color:#bff7f6;transition:background .2s ease,border-color .2s ease;
+}
+.copy-btn:hover{background:rgba(99,230,230,.14);border-color:rgba(99,230,230,.46)}
+.dl-note{margin-top:16px;font-size:10px;line-height:1.7;color:#60798e;max-width:470px}
+.version-card{
+  position:relative;z-index:2;border:1px solid rgba(164,196,224,.18);border-radius:16px;
+  background:rgba(6,12,20,.6);backdrop-filter:blur(12px);padding:22px;
+}
+.version-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.version-head span{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#7991a6}
+.version-head b{font-family:var(--mono);font-size:17px;font-weight:500;color:#a9f5f3}
+.v-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed rgba(164,196,224,.1)}
+.v-row span{font-size:11px;color:#7f95aa}
+.v-row b{font-family:var(--mono);font-size:10px;font-weight:400;color:#b9cddd;text-align:right}
+.hash{
+  margin-top:12px;padding:10px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(164,196,224,.1);
+}
+.hash span{display:block;font-family:var(--mono);font-size:7px;letter-spacing:.14em;color:#5b7489;margin-bottom:5px}
+.hash code{display:block;font-family:var(--mono);font-size:8px;line-height:1.6;color:#7894aa;word-break:break-all}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:.5fr 1fr;gap:48px;align-items:start}
+.faq-side p{color:#7d93a8;font-size:12px;line-height:1.9;margin:14px 0 20px}
+.faq-side .mini-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#9ceff0}
+.faq-side .mini-link i{display:block;width:16px;height:1px;background:var(--cyan)}
+details{
+  border-bottom:1px solid rgba(164,196,224,.13);padding:0;
+}
+details summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:19px 2px;font-size:13px;color:#d3e2ee;font-weight:500;
+}
+details summary::-webkit-details-marker{display:none}
+details summary .plus{position:relative;width:15px;height:15px;flex:0 0 auto}
+details summary .plus::before,details summary .plus::after{content:"";position:absolute;background:#7e9bb1;transition:transform .2s ease}
+details summary .plus::before{width:11px;height:1px;left:2px;top:7px}
+details summary .plus::after{width:1px;height:11px;left:7px;top:2px}
+details[open] summary .plus::after{transform:rotate(90deg);background:var(--cyan)}
+details[open] summary{color:#fff}
+details p{margin:0;padding:0 32px 20px 2px;font-size:11.5px;line-height:1.9;color:#7d93a8}
+
+/* 页脚 */
+footer{border-top:1px solid rgba(164,196,224,.1);padding:34px 0 40px}
+.foot-top{display:flex;align-items:flex-start;justify-content:space-between;gap:30px}
+.foot-brand{display:flex;align-items:center;gap:11px}
+.foot-brand .mark{width:28px;height:28px;border-radius:8px}
+.foot-brand .mark svg{width:16px;height:16px}
+.foot-brand span{font-size:13px;letter-spacing:.14em;font-weight:600}
+.foot-meta{text-align:right}
+.foot-meta span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:#526c80;line-height:1.9}
+.foot-bottom{display:flex;justify-content:space-between;gap:20px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(164,196,224,.1)}
+.foot-bottom span{font-size:9.5px;color:#526b7f;line-height:1.7}
+.foot-bottom span:last-child{font-family:var(--mono);letter-spacing:.06em;text-align:right}
+
+/* 动效 */
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.14s}.reveal.d3{transition-delay:.2s}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* ===== 响应式 ===== */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-copy{max-width:none}
+  .stage{min-height:430px;margin-top:8px}
+  .shot-wide{width:min(100%,560px)}
+  .sec-head{grid-template-columns:1fr;gap:12px}
+  .sec-index{flex-direction:row;align-items:center}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .wide-frame{grid-template-columns:1fr}
+  .wide-copy{border-right:0;border-bottom:1px solid var(--line);padding:28px 24px}
+  .wide-media{min-height:360px}
+  .music-ui{padding:22px 24px 18px}
+  .panel-frame{grid-template-columns:1fr}
+  .panel-frame img{min-height:280px}
+  .panel-copy{border-left:0;border-top:1px solid var(--line);padding:26px 24px}
+  .widget-box{grid-template-columns:1fr;gap:36px;padding:32px}
+  .download-box{grid-template-columns:1fr;gap:30px;padding:36px 32px}
+  .faq-grid{grid-template-columns:1fr;gap:24px}
+  .nav-links{display:none}
+  .menu-btn{display:flex}
+  .nav-right .ver-pill{display:none}
+}
+@media (max-width:680px){
+  .wrap{width:min(100% - 32px,560px)}
+  .nav-inner{height:64px}
+  .nav-right .btn{display:none}
+  .hero{padding:50px 0 38px}
+  .hero h1{font-size:clamp(38px,10.6vw,52px)}
+  .hero-sub{font-size:13.5px}
+  .hero-stats{grid-template-columns:1fr 1fr 1fr;margin-top:30px}
+  .stat{padding:12px 10px 11px}
+  .stat b{font-size:17px}
+  .stat small{font-size:8px;letter-spacing:.03em}
+  .stage{min-height:330px}
+  .music-ui{padding:16px 16px 14px;gap:9px}
+  .music-title b{font-size:18px}
+  .music-title small{font-size:6px}
+  .platforms span{height:22px;padding:0 7px;font-size:8px}
+  .platforms span:nth-child(n+6){display:none}
+  .album{width:92px;height:92px}
+  .album::before{left:14px;top:22px;width:50px;height:50px}
+  .album::after{font-size:10px;letter-spacing:.2em;bottom:8px}
+  .track b{font-size:18px}
+  .eq{height:18px}
+  .ctrl span{width:20px;height:20px}
+  .ctrl span.play{width:27px;height:27px}
+  .mock-note{font-size:6px}
+  .shot-wide{border-radius:12px}
+  .shot-bar{height:22px}
+  .app-orb{width:102px;border-radius:21px;padding:4px;bottom:30px;right:0}
+  .app-orb img{border-radius:17px}
+  .orb-tag{font-size:6px;padding:5px 6px;right:0;bottom:-12px}
+  .float-card{left:-2px;bottom:20px;min-width:124px;padding:10px}
+  .float-card b{font-size:18px}
+  .float-card .bars i{width:10px;height:12px}
+  .tag-top{right:4px;top:4px;font-size:7px;padding:5px 7px}
+  .section{padding:64px 0}
+  .sec-title h2{font-size:28px}
+  .features{grid-template-columns:1fr;gap:10px}
+  .feature{padding:20px}
+  .feature p{min-height:0}
+  .phone-grid{grid-template-columns:1fr;gap:12px}
+  .device-card{padding:16px 16px 0}
+  .phone-shell{width:190px}
+  .widget-box{padding:24px 20px;border-radius:18px}
+  .widget-badge{left:6px;bottom:-16px}
+  .download-box{padding:28px 22px;border-radius:20px}
+  .dl-actions .btn{width:100%}
+  .version-card{padding:18px}
+  .foot-top{flex-direction:column;gap:18px}
+  .foot-meta{text-align:left}
+  .foot-bottom{flex-direction:column;gap:8px}
+  .foot-bottom span:last-child{text-align:left}
+}
+/* 移动端菜单 */
+.mobile-menu{
+  position:fixed;inset:64px 0 auto 0;z-index:45;display:none;
+  padding:18px 16px 24px;border-bottom:1px solid var(--line);
+  background:rgba(5,9,15,.96);backdrop-filter:blur(20px);
+}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;font-size:13px;color:#b3c8d9;border-bottom:1px solid rgba(164,196,224,.1)}
+.mobile-menu a span{font-family:var(--mono);font-size:9px;color:#587189}
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="星空间首页">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2l2.1 6.7 6.7 2.1-6.7 2.1L12 20.8l-2.1-6.7L3.2 12l6.7-2.1L12 3.2Z" stroke="#9ef8f4" stroke-width="1.5"/><circle cx="12" cy="12" r="1.5" fill="#63e6e6"/></svg></span>
+      <span class="brand-name"><b>星空间</b><small>AURORA GAME SPACE</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#showcase">界面</a>
+      <a href="#widget">系统卡片</a>
+      <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="nav-right">
+      <span class="ver-pill"><i></i>V1.3.8</span>
+      <a class="btn btn-primary" href="#download"><span>获取安装包</span></a>
+      <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features"><span>功能</span><span>01</span></a>
+  <a href="#showcase"><span>界面</span><span>02</span></a>
+  <a href="#widget"><span>系统卡片</span><span>03</span></a>
+  <a href="#download"><span>下载</span><span>04</span></a>
+  <a href="#faq"><span>常见问题</span><span>05</span></a>
+</div>
+
+<main id="top">
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <span class="eyebrow"><span class="dot"></span><span>ANDROID 8.0+ · 6.4 MB · 本地优先</span></span>
+      <h1>把游戏，<br><em class="grad">收进一个空间。</em></h1>
+      <p class="hero-sub">星空间把游戏库、游戏内面板、AI 陪玩、音乐、壁纸和桌面卡片收进一个 App。不用来回切应用，<b>开局、调设置、听歌、看状态，都在同一块玻璃里完成。</b></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#download"><span>下载星空间 1.3.8</span></a>
+        <a class="btn btn-ghost" href="#features"><span>先看看功能</span></a>
+      </div>
+      <div class="hero-note">
+        <span><i></i><span>无需 Root 即可使用</span></span>
+        <span><i></i><span>支持 Shizuku 增强</span></span>
+        <span><i></i><span>无广告 · 无强制登录</span></span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>6.4<em>MB</em></b><small>安装包体积</small></div>
+        <div class="stat"><b>7<em>个</em></b><small>音乐平台入口</small></div>
+        <div class="stat"><b>4<em>×2</em></b><small>系统桌面卡片</small></div>
+      </div>
+    </div>
+
+    <div class="stage reveal d2">
+      <div class="stage-glow"></div>
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="tag-top">LIQUID GLASS / UI</div>
+      <figure class="shot-wide">
+        <div class="shot-bar"><i></i><i></i><i></i><span>AURORA / HOME / 1.3.8</span></div>
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JOJFb3YQzoR0RvxlBD1ce0mInCh" alt="星空间横屏主页，壁纸、游戏库与底部功能芯片">
+      </figure>
+      <figure class="app-orb">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YUAHbwNxMovr9IxZTzzcf1s9n5b" alt="星空间应用图标">
+        <figcaption class="orb-tag"><i></i><span>星空间 1.3.8</span></figcaption>
+      </figure>
+      <div class="float-card">
+        <small>SESSION / ACTIVE</small>
+        <b>60<span>FPS</span></b>
+        <div class="bars"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 功能 ===== -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-index"><b>01 / FEATURES</b><span class="line"></span></div>
+      <div class="sec-title">
+        <h2>不是启动器，<span class="grad">是游戏时的一整层工具。</span></h2>
+        <p>从点开游戏之前，到退出游戏之后，常用动作都被缩短成一次点击。功能不堆叠，每个入口都为了少切一次应用。</p>
+      </div>
+    </div>
+
+    <div class="features">
+      <article class="feature reveal">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-1 4.3a2.6 2.6 0 0 1-4.6 1L14 16h-4l-1.3 2.2a2.6 2.6 0 0 1-4.6-1l-1-4.3A4 4 0 0 1 7 8Z"/><path d="M8 11v4M6 13h4"/><circle cx="16.5" cy="12" r=".7"/><circle cx="18" cy="14" r=".7"/></svg></div>
+          <span class="f-num">01</span>
+        </div>
+        <h3>游戏库 · 一眼开局</h3>
+        <p>自动识别已安装游戏，也能切到「全部应用」。显示单款累计时长与今日总时长，长按可隐藏、清零或查看应用信息。</p>
+        <div class="f-tags"><span>自动识别</span><span>今日时长</span><span>全部应用</span></div>
+      </article>
+
+      <article class="feature reveal d1">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="17" r="2"/></svg></div>
+          <span class="f-num">02</span>
+        </div>
+        <h3>五页签游戏面板</h3>
+        <p>性能、画质、AI 陪玩、音乐、更多。实时 FPS、刷新率、内存、温度与 CPU 负载同屏；画质可选 720P / 1080P / 1440P / 原生，帧率 60–144。</p>
+        <div class="f-tags"><span>实时帧率</span><span>画质帧率</span><span>免打扰</span></div>
+      </article>
+
+      <article class="feature reveal d2">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M4 9V4h5M20 15v5h-5"/><path d="M12 9v6M9 12h6"/></svg></div>
+          <span class="f-num">03</span>
+        </div>
+        <h3>悬浮球与遮罩接管</h3>
+        <p>从星空间启动游戏后出现悬浮球，可拖动吸边、点击开面板、长按隐藏。回到桌面自动盖上全屏遮罩，点一下回游戏，长按结束接管。</p>
+        <div class="f-tags"><span>拖动吸边</span><span>全屏遮罩</span><span>本局统计</span></div>
+      </article>
+
+      <article class="feature reveal">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.4 4.2L18 8.6l-4.6 1.4L12 14l-1.4-4L6 8.6l4.6-1.4L12 3Z"/><path d="M18.5 14l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"/><path d="M5.5 14l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7Z"/></svg></div>
+          <span class="f-num">04</span>
+        </div>
+        <h3>AI 陪玩 · 小极</h3>
+        <p>GLM-4-Flash 流式对话，会打气、夸操作、提醒休息、给一句战术。支持快捷提问、语音播报，游戏中每 3 / 5 / 10 分钟自动打气。</p>
+        <div class="f-tags"><span>流式对话</span><span>系统 TTS</span><span>自动打气</span></div>
+      </article>
+
+      <article class="feature reveal d1">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div>
+          <span class="f-num">05</span>
+        </div>
+        <h3>音乐中心 · 不用装 App</h3>
+        <p>应用内打开网易云、QQ、酷狗、酷我、咪咕、汽水与 Apple Music 网页版，登录后边玩边听。支持自定义网址、后台播放、面板内暂停与继续。</p>
+        <div class="f-tags"><span>7 个平台</span><span>自定义网址</span><span>后台播放</span></div>
+      </article>
+
+      <article class="feature reveal d2">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M4 17l5-5 4 4 2-2 5 3"/></svg></div>
+          <span class="f-num">06</span>
+        </div>
+        <h3>换壁纸 · 整套界面跟随</h3>
+        <p>横屏两张内置壁纸、竖屏一张，也可从相册选图。主页用大号「换壁纸」胶囊，设置页背景与星空间桌面自动跟随同一张图。</p>
+        <div class="f-tags"><span>相册自定义</span><span>背景同步</span><span>大按钮入口</span></div>
+      </article>
+
+      <article class="feature reveal">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 8h4M7 11h7"/></svg></div>
+          <span class="f-num">07</span>
+        </div>
+        <h3>星空间桌面 · 卡片保留</h3>
+        <p>App 内桌面：大时钟、电量 / 游戏 / 音乐三张卡片、游戏网格与三项 Dock。它是星空间里的页面，不替换系统桌面。</p>
+        <div class="f-tags"><span>大时钟</span><span>三张卡片</span><span>App 内页面</span></div>
+      </article>
+
+      <article class="feature reveal d1">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div>
+          <span class="f-num">08</span>
+        </div>
+        <h3>系统卡片 · 放在桌面</h3>
+        <p>真正的 Android AppWidget，4×2 尺寸。电量、游戏数量、今日时长三格并排，放在系统桌面，点一下回到星空间。</p>
+        <div class="f-tags"><span>AppWidget</span><span>4×2</span><span>桌面常驻</span></div>
+      </article>
+
+      <article class="feature reveal d2">
+        <div class="f-top">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.6a2 2 0 0 0 0-4 2 2 0 0 1 2-3H18a6 6 0 0 0-6-11Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15" cy="9" r="1"/></svg></div>
+          <span class="f-num">09</span>
+        </div>
+        <h3>液态玻璃与外观自定义</h3>
+        <p>统一液态磨砂玻璃弹窗与深空网格底。设置→外观可切纯白 / 冰蓝 / 暖金 / 粉紫，或输入任意 #RRGGBB；字体支持导入 .ttf / .otf 并全局生效。</p>
+        <div class="f-tags"><span>4 套字色</span><span>自定义字体</span><span>全局生效</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 界面巡览 ===== -->
+<section class="section showcase" id="showcase">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-index"><b>03 / INTERFACE</b><span class="line"></span></div>
+      <div class="sec-title">
+        <h2>深空底色，<span class="grad">液态磨砂玻璃。</span></h2>
+        <p>所有页面与弹窗共用一套视觉：冷色深空背景、细网格、低饱和描边和高亮青色。信息密度高，但不吵。</p>
+      </div>
+    </div>
+
+    <div class="wide-frame reveal">
+      <div class="wide-copy">
+        <span class="eyebrow"><span class="dot"></span><span>MUSIC / IN-GAME</span></span>
+        <h3>游戏在跑，<br>歌也别停。</h3>
+        <p>音乐中心以应用内网页形式运行，不额外安装完整客户端。登录状态保留在应用内，面板里也能直接切歌。</p>
+        <div class="micro-list">
+          <div class="micro-row"><i></i><span>网易云 / QQ / 酷狗 / 酷我</span></div>
+          <div class="micro-row"><i></i><span>咪咕 / 汽水 / Apple Music</span></div>
+          <div class="micro-row"><i></i><span>后台播放 · 面板快捷控制</span></div>
+        </div>
+        <a class="mini-link" href="#download"><span>带走这个空间</span><i></i></a>
+      </div>
+      <div class="wide-media">
+        <div class="music-ui">
+          <div class="music-head">
+            <div class="music-title"><small>AURORA / MUSIC HUB</small><b>音乐中心</b></div>
+            <span class="music-badge"><i></i><span>后台播放 ON</span></span>
+          </div>
+          <div class="platforms">
+            <span class="active">网易云</span><span>QQ 音乐</span><span>酷狗</span><span>酷我</span><span>咪咕</span><span>汽水</span><span>Apple Music</span>
+          </div>
+          <div class="now-playing">
+            <div class="album"></div>
+            <div class="track">
+              <small>NOW PLAYING</small>
+              <b>夜航星</b>
+              <span>不才 · 银河系 / 游戏电台</span>
+              <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="player">
+            <span class="time">01:42</span>
+            <div class="bar"><i></i></div>
+            <span class="time">03:51</span>
+            <div class="ctrl"><span>⏮</span><span class="play">▶</span><span>⏭</span></div>
+          </div>
+          <p class="mock-note">UI MOCK / 界面示意</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-grid">
+      <div class="device-card reveal">
+        <div class="device-head"><span>主页 · 竖屏</span><small>HOME / PORTRAIT</small></div>
+        <figure class="phone-shell"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AWIgb6QgFo7vKexpoTDcJeY2nod" alt="星空间竖屏主页界面"></figure>
+        <div class="device-foot"><p>壁纸、游戏库与底部四个芯片：换壁纸、AI 陪玩、音乐、设置。竖屏只保留一张壁纸，更安静。</p></div>
+      </div>
+      <div class="device-card reveal d1">
+        <div class="device-head"><span>设置 · 跟随壁纸</span><small>SETTINGS / GLASS</small></div>
+        <figure class="phone-shell"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NBC3bzI7zoQMP5x6xt0cwWtxnOe" alt="星空间设置页，背景跟随当前游戏壁纸"></figure>
+        <div class="device-foot"><p>设置页不再是干巴巴的列表，背景使用当前游戏壁纸，加一层深色磨砂遮罩。</p></div>
+      </div>
+      <div class="device-card reveal d2">
+        <div class="device-head"><span>星空间桌面</span><small>DESKTOP / CARDS</small></div>
+        <figure class="phone-shell"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ADpObZKOVoezT1xstFSc1KCJnbh" alt="星空间桌面页，大时钟、电量卡片、游戏卡片与音乐卡片"></figure>
+        <div class="device-foot"><p>大时钟加三张固定卡片：电量、游戏、音乐。它是 App 内页面，不替换系统桌面。</p></div>
+      </div>
+    </div>
+
+    <div class="panel-frame reveal">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OjgqbYqlgod6xCxp0vJcpS1pnAg" alt="游戏内悬浮面板，性能、画质、AI 陪玩、音乐、更多五个页签">
+      <div class="panel-copy">
+        <span class="eyebrow"><span class="dot"></span><span>OVERLAY / FIVE TABS</span></span>
+        <h3>呼出面板，<br>比赛不用切出去。</h3>
+        <p>悬浮球常驻游戏画面边缘。五个页签把性能监控、画质调节、AI 对话、音乐控制和清理工具收在同一块面板里。</p>
+        <div class="tab-row"><span>性能</span><span>画质</span><span>AI 陪玩</span><span>音乐</span><span>更多</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 系统卡片 ===== -->
+<section class="section" id="widget">
+  <div class="wrap">
+    <div class="widget-box reveal">
+      <div class="widget-visual">
+        <div class="widget-img widget-mock" aria-label="星空间 4×2 系统桌面卡片界面示意">
+          <div class="wm-head"><b>星空间</b><span>AURORA</span></div>
+          <div class="wm-cells">
+            <div class="wm-cell"><b>86<em>%</em></b><small>电量</small></div>
+            <div class="wm-cell"><b>12</b><small>游戏</small></div>
+            <div class="wm-cell"><b>45<em>分</em></b><small>今日</small></div>
+          </div>
+          <div class="wm-foot"><span>点一下进入星空间</span><span class="wm-demo">DEMO</span></div>
+        </div>
+        <div class="widget-badge"><b>4 × 2</b><small>真正的系统小组件</small></div>
+      </div>
+      <div class="widget-copy">
+        <span class="eyebrow"><span class="dot"></span><span>ANDROID APPWIDGET / 04</span></span>
+        <h2>不用打开 App，<br>也能看到今天的战绩。</h2>
+        <p>长按桌面进入小组件列表，搜索「星空间卡片」。电量、游戏数量、今日时长三格并排，点一下回到星空间主页。</p>
+        <div class="widget-steps">
+          <div class="w-step"><b>01</b><span>长按桌面空白处，选择「添加小组件」</span></div>
+          <div class="w-step"><b>02</b><span>在系统列表里搜索「星空间卡片」</span></div>
+          <div class="w-step"><b>03</b><span>拖到桌面 4×2 的位置，完成添加</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 下载 ===== -->
+<section class="download" id="download">
+  <div class="wrap">
+    <div class="download-box reveal">
+      <div class="dl-copy">
+        <span class="eyebrow"><span class="dot"></span><span>05 / DOWNLOAD / V1.3.8</span></span>
+        <h2>装进手机，<br><span class="grad">开始下一局。</span></h2>
+        <p>当前版本 1.3.8，安装包约 6.4 MB。支持 Android 8.0 及以上。首次使用按引导授予悬浮窗、无障碍、通知与电池优化；画质、帧率与性能模式需 Shizuku 或 Root。</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://my.feishu.cn/file/UlL3bMWNhoYN5cxvi6icvZ5FnBe" target="_blank" rel="noopener"><span>下载 APK · 6.4 MB</span></a>
+          <a class="btn btn-ghost" href="#faq"><span>安装前看这里</span></a>
+        </div>
+        <div class="perm-link">
+          <div class="perm-info">
+            <span class="perm-label">长期下载地址 / 飞书云盘 · 免登录下载</span>
+            <a href="https://my.feishu.cn/file/UlL3bMWNhoYN5cxvi6icvZ5FnBe" target="_blank" rel="noopener">https://my.feishu.cn/file/UlL3bMWNhoYN5cxvi6icvZ5FnBe</a>
+          </div>
+          <button class="copy-btn" id="copyLink" type="button"><span>复制链接</span></button>
+        </div>
+        <p class="dl-note">安装包来自开发者直接构建，未上架应用商店。若系统提示「未知来源」，请在设置中允许当前浏览器或文件管理器安装应用。文件不删除，链接长期有效；打开后点「Download」获取 APK。</p>
+      </div>
+      <aside class="version-card">
+        <div class="version-head"><span>BUILD INFO</span><b>1.3.8</b></div>
+        <div class="v-row"><span>versionCode</span><b>13</b></div>
+        <div class="v-row"><span>包名</span><b>com.aurora.gamespace</b></div>
+        <div class="v-row"><span>最低系统</span><b>Android 8.0 / API 26</b></div>
+        <div class="v-row"><span>文件大小</span><b>约 6.4 MB</b></div>
+        <div class="v-row"><span>签名</span><b>CN=Aurora</b></div>
+        <div class="v-row"><span>下载方式</span><b>飞书云盘 · 免登录</b></div>
+        <div class="hash"><span>SHA-256</span><code>2a8c4a49e1eaa3be4d0443c2be2e67fec6337fdd58c06713bd2d623897f282d9</code></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="section" id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-side reveal">
+      <div class="sec-index"><b>06 / FAQ</b><span class="line"></span></div>
+      <h2 style="margin:14px 0 0;font-size:28px;letter-spacing:-.03em;line-height:1.3">装之前，<br>先把这些说清楚。</h2>
+      <p>星空间不是系统级换皮工具，也不承诺替代手机厂商的锁屏与桌面。它做的是一层轻量、可控、随手可用的游戏工具层。</p>
+      <a class="mini-link" href="#download"><i></i><span>回到下载</span></a>
+    </div>
+
+    <div class="faq-list reveal d1">
+      <details open>
+        <summary><span>需要 Root 或刷机吗？</span><span class="plus"></span></summary>
+        <p>基础功能不需要。游戏库、面板、AI、音乐、壁纸和系统卡片在普通 Android 设备上即可使用。性能模式、后台清理等增强能力需要 Shizuku 或 Root 授权，应用内会有明确提示。</p>
+      </details>
+      <details>
+        <summary><span>首次安装要开哪些权限？</span><span class="plus"></span></summary>
+        <p>必开悬浮窗（显示悬浮球与面板）和无障碍（识别前台游戏、回桌面时接管）。通知、使用情况访问、电池优化白名单建议开启，避免服务被系统清理。画质、帧率、性能模式与清理后台需要 Shizuku 或 Root；不授权不影响游戏库、AI、音乐、壁纸和系统卡片。</p>
+      </details>
+      <details>
+        <summary><span>无障碍与遮罩接管会读取屏幕内容吗？</span><span class="plus"></span></summary>
+        <p>不会。无障碍服务只监听窗口切换，用来判断当前是游戏还是桌面，不读取屏幕内容；可随时在系统设置里关闭。关闭后悬浮球仍可用，但回桌面自动遮罩会失效。</p>
+      </details>
+      <details>
+        <summary><span>系统小组件为什么搜不到？</span><span class="plus"></span></summary>
+        <p>请更新到 1.3.5 及以上版本。添加时在系统小组件列表搜索「星空间卡片」，不要搜「星空间」。它是 4×2 的 AppWidget，需要桌面支持标准 Android 小组件。</p>
+      </details>
+      <details>
+        <summary><span>会替换我的锁屏、桌面或状态栏吗？</span><span class="plus"></span></summary>
+        <p>不会。星空间桌面只是 App 内的一个页面，不会设为默认桌面，也不修改系统锁屏、AOD、指纹动画、状态栏或快捷设置。第三方应用没有权限改动这些系统界面。</p>
+      </details>
+      <details>
+        <summary><span>音乐中心要额外装网易云、QQ 音乐吗？</span><span class="plus"></span></summary>
+        <p>不需要安装完整客户端。星空间以应用内网页形式打开各平台移动版，登录状态保留在应用内。不同平台的网页版能力与版权限制不同，个别歌曲或功能可能受平台策略影响。</span>
+      </details>
+      <details>
+        <summary><span>为什么桌面卡片的数字不是实时刷新？</span><span class="plus"></span></summary>
+        <p>Android 系统对 AppWidget 的刷新有节流，通常约 30 分钟一次。卡片展示的是最近一次同步的数据，打开星空间后数据会立即更新。</span>
+      </details>
+      <details>
+        <summary><span>支持哪些手机？数据存在哪里？</span><span class="plus"></span></summary>
+        <p>支持 Android 8.0 及以上。游戏库、设置、壁纸和使用时长等数据默认保存在本机，不上传服务器；AI 对话会将输入内容发送至所配置的模型接口。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2l2.1 6.7 6.7 2.1-6.7 2.1L12 20.8l-2.1-6.7L3.2 12l6.7-2.1L12 3.2Z" stroke="#9ef8f4" stroke-width="1.5"/><circle cx="12" cy="12" r="1.5" fill="#63e6e6"/></svg></span><span>星空间 · AURORA</span></div>
+      <div class="foot-meta">
+        <span>ANDROID GAME SPACE / V1.3.8</span>
+        <span>BUILD 13 · CN=Aurora</span>
+        <span>© 2026 AURORA LAB</span>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>星空间为独立开发者项目，与各游戏、音乐平台及手机厂商无隶属关系。页面截图中的游戏、歌曲与数据仅作界面演示。</span>
+      <span>MADE FOR PLAYERS / NOT FOR RESALE</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 滚动入场 ===== */
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){
+    els.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  },{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(el){ io.observe(el); });
+})();
+
+/* ===== 移动端菜单 ===== */
+(function(){
+  var btn = document.getElementById('menuBtn');
+  var menu = document.getElementById('mobileMenu');
+  if(!btn || !menu) return;
+  function close(){
+    menu.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+  }
+  btn.addEventListener('click', function(){
+    var open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', close); });
+  window.addEventListener('resize', function(){ if(window.innerWidth > 980) close(); });
+})();
+
+/* ===== 复制永久下载链接 ===== */
+(function(){
+  var btn = document.getElementById('copyLink');
+  if(!btn) return;
+  var url = 'https://my.feishu.cn/file/UlL3bMWNhoYN5cxvi6icvZ5FnBe';
+  var label = btn.querySelector('span');
+  function done(){
+    if(label) label.textContent = '已复制';
+    btn.classList.add('copied');
+    window.setTimeout(function(){ if(label) label.textContent = '复制链接'; btn.classList.remove('copied'); }, 1800);
+  }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = url; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+  btn.addEventListener('click', function(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else { fallback(); }
+  });
+})();
+
+/* ===== 主视觉轻微跟随 ===== */
+(function(){
+  var stage = document.querySelector('.stage');
+  var wide = document.querySelector('.shot-wide');
+  var orb = document.querySelector('.app-orb');
+  if(!stage || !wide) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  stage.addEventListener('pointermove', function(e){
+    var r = stage.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width - .5;
+    var y = (e.clientY - r.top) / r.height - .5;
+    wide.style.transform = 'rotateY(' + (-7 + x * 4) + 'deg) rotateX(' + (2 - y * 3) + 'deg) translateZ(0)';
+    if(orb) orb.style.transform = 'rotate(' + (4 + x * 3) + 'deg) translate(' + (-x * 7) + 'px,' + (-y * 7) + 'px)';
+  });
+  stage.addEventListener('pointerleave', function(){
+    wide.style.transform = 'rotateY(-7deg) rotateX(2deg) translateZ(0)';
+    if(orb) orb.style.transform = 'rotate(4deg)';
+  });
+})();
+</script>
+</body>
+</html>
